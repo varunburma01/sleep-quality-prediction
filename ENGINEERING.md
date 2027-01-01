@@ -1,8 +1,8 @@
-# Engineering and reproduction guide
+# Grouped regression and input quality
 
-## Architecture
+## Design
 
-CSV → duplicate / group separation → preprocessing → regression → dashboard.
+train_model.py removes duplicate modeling rows, validates required fields and numeric values, and uses grouped holdout to prevent identical-feature leakage. A median regressor is the baseline; encoders/scalers are trained inside each pipeline. The dashboard uses a predefined linear model rather than selecting on test-set MAE.
 
 ## Reproduce
 
@@ -23,9 +23,12 @@ docker run --rm -p 127.0.0.1:8501:8501 portfolio-demo
 The dashboard requires a locally trained `results/linear_model.joblib`. First train using a legally obtained dataset per README, then mount its results directory read-only at `/app/results`. CI only tests generated fixtures, not the external dataset.
 Open http://localhost:8501. Bind only to localhost for review; not a public service.
 
-## Release gates
+## Evidence and boundaries
 
-- The workflow runs actual tests and builds the container; check Actions for run status. A checked-in workflow does not establish a passing result.
-- Review dependencies and scan for secrets before publishing.
-- Keep private until the repository owner approves public visibility.
-- This AI-assisted demo is not a production deployment or evidence of independent candidate implementation.
+Seven local fixture checks cover split reproducibility, duplicate removal, missing columns, invalid numeric/category input and numeric strings. The real CSV metrics remain historical; the dataset license is unverified and no raw data is committed.
+
+## Next validation
+
+Obtain a verified licensed source, use grouped cross-validation within training, and independently smoke-test the dashboard.
+
+See [CI runs](https://github.com/varunburma01/sleep-quality-prediction/actions) for commit-specific test and container status.

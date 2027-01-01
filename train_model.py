@@ -31,7 +31,16 @@ def get_data():
 
 def prepare(df):
     # No person ID, sleep-disorder label or blood pressure in the model.
+    missing = set(FEATURES + [TARGET]) - set(df.columns)
+    if missing:
+        raise ValueError(f"Missing required columns: {sorted(missing)}")
     clean = df.drop_duplicates(subset=FEATURES+[TARGET]).copy()
+    for col in NUM + [TARGET]:
+        clean[col] = pd.to_numeric(clean[col], errors="raise")
+    if not np.isfinite(clean[NUM + [TARGET]].to_numpy(dtype=float)).all():
+        raise ValueError("Nonfinite numeric value")
+    if clean[CAT].isna().any().any() or any(clean[c].astype(str).str.strip().eq("").any() for c in CAT):
+        raise ValueError("Missing category value")
     groups = pd.util.hash_pandas_object(clean[FEATURES], index=False).astype(str)
     split = GroupShuffleSplit(n_splits=1,test_size=.2,random_state=42)
     tr,te=next(split.split(clean,groups=groups))
@@ -53,7 +62,7 @@ def run():
         predictions[name]=pred
     best=min(('linear_regression','random_forest'),key=lambda k:scores[k]['MAE'])
     baseline=scores['median_baseline']['MAE']
-    results={'source':SOURCE,'sha256':hashlib.sha256(DATA.read_bytes()).hexdigest(),'raw_rows':len(raw),'raw_columns':len(raw.columns),'exact_duplicates_excluding_id':int(raw.drop(columns='Person ID').duplicated().sum()),'unique_model_rows':len(clean),'feature_count':len(FEATURES),'train_rows':len(tr),'test_rows':len(te),'train_feature_groups':groups.iloc[tr].nunique(),'test_feature_groups':groups.iloc[te].nunique(),'group_overlap':0,'seed':42,'metrics':scores,'lowest_test_mae_model':best,'MAE_reduction_vs_median_pct':100*(baseline-scores[best]['MAE'])/baseline,'sklearn':sklearn.__version__,'note':'One holdout of a small public dataset. Model comparison is exploratory, not an externally validated performance estimate or causal/medical claim.'}
+    results={'source':SOURCE,'sha256':hashlib.sha256(DATA.read_bytes()).hexdigest(),'raw_rows':len(raw),'raw_columns':len(raw.columns),'exact_duplicates_excluding_id':int(raw.drop(columns='Person ID').duplicated().sum()),'unique_model_rows':len(clean),'feature_count':len(FEATURES),'train_rows':len(tr),'test_rows':len(te),'train_feature_groups':groups.iloc[tr].nunique(),'test_feature_groups':groups.iloc[te].nunique(),'group_overlap':0,'seed':42,'metrics':scores,'lowest_test_mae_model':best,'MAE_reduction_vs_median_pct':100*(baseline-scores[best]['MAE'])/baseline if baseline else None,'sklearn':sklearn.__version__,'note':'One holdout of a small public dataset. Model comparison is exploratory, not an externally validated performance estimate or causal/medical claim.'}
     out=ROOT/'results'; out.mkdir(exist_ok=True)
     (out/'metrics.json').write_text(json.dumps(results,indent=2)+'\n')
     predictions.to_csv(out/'holdout_predictions.csv',index=False)

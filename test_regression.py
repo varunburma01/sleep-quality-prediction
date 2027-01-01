@@ -16,3 +16,16 @@ class RegressionChecks(unittest.TestCase):
         a, b = prepare(self.df)[2:], prepare(self.df)[2:]
         self.assertEqual(a[0].tolist(), b[0].tolist())
         self.assertEqual(a[1].tolist(), b[1].tolist())
+
+    def test_missing_columns(self):
+        with self.assertRaises(ValueError): prepare(self.df.drop(columns=[TARGET]))
+    def test_nan_numeric(self):
+        self.df.loc[0, FEATURES[0]] = float("nan")
+        with self.assertRaises(ValueError): prepare(self.df)
+    def test_missing_category(self):
+        self.df.loc[0, "Gender"] = ""
+        with self.assertRaises(ValueError): prepare(self.df)
+    def test_numeric_string(self):
+        self.df[FEATURES[0]] = self.df[FEATURES[0]].astype(str)
+        clean, _, _, _ = prepare(self.df)
+        self.assertTrue(pd.api.types.is_numeric_dtype(clean[FEATURES[0]]))
