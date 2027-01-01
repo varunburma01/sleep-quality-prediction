@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+__pycache__
+**/__pycache__
+.env
+.env.*
+*.key
+*.pt
+*.joblib
+*.db
+data/sleep.csv
+results

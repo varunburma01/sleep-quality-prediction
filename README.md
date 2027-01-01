@@ -10,3 +10,6 @@ Python 3.12. `python -m pip install -r requirements.txt`. After verifying the so
 
 ## Testing
 Fresh regression execution validates group separation and writes metrics; the dashboard has not been re-run in the present environment. Do not present as independently implemented until you reproduce the code and document your own modifications.
+
+## Engineering guide
+See [engineering and reproduction guide](ENGINEERING.md) for CI, container usage, and release gates.
