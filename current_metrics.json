@@ -1,0 +1,36 @@
+{
+  "source": "https://raw.githubusercontent.com/broskunta/Sleep-Health-and-Lifestyle-Dataset/main/Sleep_health_and_lifestyle_dataset.csv",
+  "sha256": "1e83060acd1a84b9a6a7af93f602fc6283ea0ca85369c1db4ed53a8a1bff108b",
+  "raw_rows": 374,
+  "raw_columns": 13,
+  "exact_duplicates_excluding_id": 242,
+  "unique_model_rows": 109,
+  "feature_count": 8,
+  "train_rows": 87,
+  "test_rows": 22,
+  "train_feature_groups": 87,
+  "test_feature_groups": 22,
+  "group_overlap": 0,
+  "seed": 42,
+  "metrics": {
+    "median_baseline": {
+      "MAE": 0.8636363636363636,
+      "RMSE": 1.0660035817780522,
+      "R2": -0.04761904761904767
+    },
+    "linear_regression": {
+      "MAE": 0.31523034112633996,
+      "RMSE": 0.43194307715027275,
+      "R2": 0.8279957832406581
+    },
+    "random_forest": {
+      "MAE": 0.25662716450216416,
+      "RMSE": 0.4552800525313983,
+      "R2": 0.8089076489585362
+    }
+  },
+  "lowest_test_mae_model": "random_forest",
+  "MAE_reduction_vs_median_pct": 70.2852756892231,
+  "sklearn": "1.8.0",
+  "note": "One holdout of a small public dataset. Model comparison is exploratory, not an externally validated performance estimate or causal/medical claim."
+}
