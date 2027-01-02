@@ -19,3 +19,5 @@ The regression pipeline and initial evaluation were developed with AI assistance
 
 ### January 2027 data validation update
 Seven local fixture tests passed; the external CSV and dashboard were not rerun in this environment.
+
+Personal reproduction and extension tasks: [contribution record](https://github.com/varunburma01/portfolio-project-roadmap/blob/main/CONTRIBUTIONS.md#sleep-regression).

@@ -1,4 +1,4 @@
-"""AI-assisted reconstruction of a sleep-score regression prototype.
+"""Legacy reconstruction of a sleep-score regression prototype.
 Synthetic simulation only; not a clinical model or the original benchmark.
 Install: pip install numpy scikit-learn
 Run: python sleep_model.py
